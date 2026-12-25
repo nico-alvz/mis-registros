@@ -113,7 +113,10 @@ function revealChart(chart, { delay = 120, duration = 700 } = {}) {
     { duration, delay, fill: "backwards", easing: "cubic-bezier(0.45, 0.05, 0.25, 1)" });
 }
 
-const phone = matchMedia("(max-width: 43.99rem)");
+/** En "Sitio de escritorio" el teléfono finge 980 px y todo sale en miniatura. */
+const desktopModeOnPhone = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && Math.min(innerWidth, innerHeight * screen.width / screen.height) >= 900;
+
+const phone = matchMedia("(max-width: 43.99rem), (max-height: 31rem) and (pointer: coarse)");
 
 const GLYPHS = {
   Pendiente: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2",
@@ -270,7 +273,7 @@ function painChart(list) {
   const chart = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "group", "aria-label": "Dolor por entrada, de 0 a 10" });
   for (const v of [0, 5, 10]) {
     chart.append(s("line", { x1: 30, x2: 410, y1: y(v), y2: y(v), class: "grid" }),
-      s("text", { x: 22, y: y(v) + 4, "text-anchor": "end" }, String(v)));
+      s("text", { x: 27, y: y(v) + 4, "text-anchor": "end" }, String(v)));
   }
   const readout = h("p", { class: "readout", "aria-live": "polite" });
   const last = pts.at(-1);
@@ -337,6 +340,7 @@ function start(skin) {
         help,
         h("p", { class: "demo" }, "Muestra con datos inventados: escribe cualquier cosa para entrar.")));
     root.replaceChildren(screen);
+    if (desktopModeOnPhone()) screen.prepend(h("p", { class: "deskmode", role: "alert" }, "Tu navegador está pidiendo el sitio de escritorio. Desactívalo en el menú del navegador para verlo bien."));
     const input = screen.querySelector("input");
     if (skin.lock) skin.lock(art, input, screen);
     if (matchMedia("(pointer: fine)").matches) input.focus();
@@ -561,53 +565,91 @@ function start(skin) {
   lock();
 }
 
-/* Archivador: carpetas, fichas de cartón y timbre de goma. */
+/* Banda: elástico de rehabilitación, todo responde con resorte. */
 const skin = {
-  lock(art, input) {
-    const folders = h("div", { class: "folders" }, Array.from({ length: 14 }, (_, i) => h("i", { class: "folder f" + i })));
-    const drawer = h("div", { class: "drawer" }, h("span", { class: "plate" }, "Fichas"), h("span", { class: "handle" }));
-    art.append(folders, drawer);
-    let shown = 0;
-    input.addEventListener("input", () => {
-      const n = Math.min(input.value.length, 14);
-      [...folders.children].forEach((f, i) => f.classList.toggle("up", i < n));
-      if (n > shown) anim(drawer, [{ transform: "translateY(3px)" }, { transform: "none" }], { duration: 160 });
-      shown = n;
-    });
+  home(view) {
+    stagger(view.children, [{ opacity: 0, transform: "scale(0.94) translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 460, easing: "cubic-bezier(0.34, 1.35, 0.64, 1)" }, 70);
   },
-  async unlockOut(screen, art) {
-    stagger(art.querySelectorAll(".folder"), [{}, { transform: "translateY(-92px)" }], { duration: 380, fill: "forwards" }, 22);
-    anim(art.querySelector(".drawer"), [{}, { transform: "translateY(40px) scale(1.12)" }], { duration: 520, fill: "forwards" });
-    anim(screen.querySelector(".lockbox"), [{}, { opacity: 0, transform: "translateY(30px)" }], { duration: 300, fill: "forwards" });
-    await anim(screen, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 420, fill: "forwards" });
+  lock(art, input, screen) {
+    const band = s("path", { class: "band", d: "" });
+    const svg = s("svg", { viewBox: "0 0 600 200" },
+      band, s("circle", { class: "peg", cx: 40, cy: 100, r: 18 }), s("circle", { class: "peg", cx: 560, cy: 100, r: 18 }));
+    art.append(svg);
+    let y = 100, mid = 300, stop = () => {}, dir = 1;
+    const draw = () => band.setAttribute("d", `M 40 100 Q ${mid} ${y * 2 - 100} 560 100`);
+    const release = (from, velocity = 0) => {
+      stop();
+      stop = spring(from, 100, (v) => { y = v; draw(); }, { stiffness: 420, damping: 6, velocity });
+    };
+    release(30);
+    input.addEventListener("input", () => {
+      dir = -dir;
+      mid = 120 + Math.min(input.value.length, 14) * 26;
+      release(100 + dir * (18 + Math.min(input.value.length, 14) * 3));
+    });
+    let dragging = false;
+    const move = (e) => {
+      const box = svg.getBoundingClientRect();
+      mid = Math.max(80, Math.min(520, ((e.clientX - box.left) / box.width) * 600));
+      y = Math.max(10, Math.min(190, ((e.clientY - box.top) / box.height) * 200));
+      draw();
+    };
+    svg.addEventListener("pointerdown", (e) => { dragging = true; stop(); svg.setPointerCapture(e.pointerId); move(e); });
+    svg.addEventListener("pointermove", (e) => dragging && move(e));
+    for (const type of ["pointerup", "pointercancel"]) svg.addEventListener(type, () => { if (dragging) { dragging = false; release(y); } });
+    this.pull = () => { mid = 300; release(196); };
+  },
+  async unlockOut(screen) {
+    this.pull();
+    const curtain = h("div", { class: "curtain" });
+    document.body.append(curtain);
+    await anim(curtain, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 440, delay: 180, fill: "both", easing: "cubic-bezier(0.77, 0, 0.175, 1)" });
+    screen.hidden = true;
+    anim(curtain, [{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 420, delay: 60, fill: "forwards", easing: "cubic-bezier(0.77, 0, 0.175, 1)" }).then(() => curtain.remove());
+    if (reduced.matches) curtain.remove();
   },
   enter(app) {
-    stagger(app.querySelectorAll(".profiles li"), [{ opacity: 0, transform: "translateY(-18px)" }, {}], { duration: 380 }, 60);
+    stagger(app.querySelectorAll(".profiles li"), [{ opacity: 0, transform: "translateY(40px) scale(0.9)" }, { opacity: 1, transform: "none" }], { duration: 520, delay: 250, easing: "cubic-bezier(0.34, 1.35, 0.64, 1)" }, 55);
   },
-  ficha(view, { plot, profile }, animate) {
-    view.prepend(h("div", { class: "tab", "aria-hidden": "true" }, "Ficha " + profile.id.padStart(3, "0")));
-    if (!animate) return;
-    anim(view, [{ opacity: 0, transform: "translateY(60px)" }, { opacity: 1, transform: "none" }], { duration: 420 });
-    stagger(view.querySelectorAll(".card"), [{ opacity: 0, transform: "translate(-40px, -30px) rotate(-7deg)" }, {}], { duration: 460, delay: 180 }, 90);
-    anim(view.querySelector(".tab"), [{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, delay: 220, fill: "backwards" });
-    if (plot) {
-      revealChart(plot.chart, { delay: 260 });
-      stagger(plot.chart.querySelectorAll(".dot"), [{ r: "0px" }, { r: "5.5px" }], { delay: 340, duration: 220 }, 140);
+  list(nav, from) {
+    const now = nav.querySelector('[aria-current="true"]');
+    if (!now) return;
+    const to = now.getBoundingClientRect();
+    const blob = h("span", { class: "blob", "aria-hidden": "true" });
+    now.prepend(blob);
+    if (from && from.width) {
+      anim(blob, [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scaleX(${from.width / to.width})` }, { transform: "none" }], { duration: 480, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)" });
     }
   },
+  ficha(view, { plot }, animate) {
+    if (!animate) return;
+    anim(view.querySelector("h2"), [{ fontWeight: 200, letterSpacing: "0.02em" }, { fontWeight: 800, letterSpacing: "-0.02em" }], { duration: 600 });
+    stagger(view.querySelectorAll(".card"), [{ opacity: 0, transform: "scale(0.86) translateY(26px)" }, { opacity: 1, transform: "none" }], { duration: 520, easing: "cubic-bezier(0.34, 1.35, 0.64, 1)" }, 80);
+    if (!plot || reduced.matches) return;
+    const line = plot.chart.querySelector(".line");
+    const dots = [...plot.chart.querySelectorAll(".point")];
+    spring(0, 1, (t) => {
+      const ys = plot.pts.map((p) => 146 - (146 - p.y) * t);
+      line.setAttribute("d", plot.pts.map((p, i) => (i ? "L" : "M") + p.x + " " + ys[i]).join(" "));
+      dots.forEach((d, i) => d.setAttribute("transform", `translate(0 ${ys[i] - plot.pts[i].y})`));
+    }, { stiffness: 190, damping: 9 });
+  },
   rows(rows) {
-    stagger(rows, [{ opacity: 0, transform: "translateY(-28px) rotate(-2deg)" }, {}], { duration: 340 }, 55);
+    stagger(rows, [{ opacity: 0, transform: "scale(0.9) translateX(-30px)" }, { opacity: 1, transform: "none" }], { duration: 440, easing: "cubic-bezier(0.34, 1.35, 0.64, 1)" }, 35);
   },
   editor(view) {
-    anim(view, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }]);
+    anim(view, [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }]);
   },
   async mark(card, status) {
-    const stamp = h("div", { class: "stamp s" + STATUSES.indexOf(status) }, status);
-    card.append(stamp);
-    await anim(stamp, [{ opacity: 0, transform: "rotate(-24deg) scale(2.6)" }, { opacity: 1, transform: "rotate(-9deg) scale(1)" }], { duration: 230, easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" });
-    await anim(card, [{ transform: "translateY(5px) rotate(0.6deg)" }, { transform: "translateY(-2px) rotate(-0.3deg)" }, { transform: "none" }], { duration: 220 });
-    if (!reduced.matches) await new Promise((ok) => setTimeout(ok, 220));
-    await anim(card, [{}, { opacity: 0, transform: "translateY(70px) rotate(5deg)" }], { duration: 300, fill: "forwards" });
+    const flood = h("div", { class: "flood s" + STATUSES.indexOf(status) }, h("strong", {}, status));
+    card.append(flood);
+    await anim(flood, [{ clipPath: "circle(0% at 15% 100%)" }, { clipPath: "circle(150% at 15% 100%)" }], { duration: 340 });
+    const out = {
+      Cumplida: [{}, { transform: "scale(1.04, 0.9)", offset: 0.3 }, { opacity: 0, transform: "translate(60px, -90px) rotate(8deg) scale(0.9)" }],
+      "A medias": [{}, { transform: "rotate(3deg)" }, { transform: "rotate(-3deg)" }, { opacity: 0, transform: "scale(0.9)" }],
+      "No la hizo": [{}, { transform: "rotate(-2deg) translateY(6px)", offset: 0.4 }, { opacity: 0, transform: "rotate(-7deg) translateY(80px)" }],
+    }[status];
+    await anim(card, out, { duration: 520, delay: 180, fill: "forwards" });
   },
 };
 start(skin);

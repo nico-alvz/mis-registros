@@ -113,7 +113,10 @@ function revealChart(chart, { delay = 120, duration = 700 } = {}) {
     { duration, delay, fill: "backwards", easing: "cubic-bezier(0.45, 0.05, 0.25, 1)" });
 }
 
-const phone = matchMedia("(max-width: 43.99rem)");
+/** En "Sitio de escritorio" el teléfono finge 980 px y todo sale en miniatura. */
+const desktopModeOnPhone = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && Math.min(innerWidth, innerHeight * screen.width / screen.height) >= 900;
+
+const phone = matchMedia("(max-width: 43.99rem), (max-height: 31rem) and (pointer: coarse)");
 
 const GLYPHS = {
   Pendiente: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2",
@@ -270,7 +273,7 @@ function painChart(list) {
   const chart = s("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "group", "aria-label": "Dolor por entrada, de 0 a 10" });
   for (const v of [0, 5, 10]) {
     chart.append(s("line", { x1: 30, x2: 410, y1: y(v), y2: y(v), class: "grid" }),
-      s("text", { x: 22, y: y(v) + 4, "text-anchor": "end" }, String(v)));
+      s("text", { x: 27, y: y(v) + 4, "text-anchor": "end" }, String(v)));
   }
   const readout = h("p", { class: "readout", "aria-live": "polite" });
   const last = pts.at(-1);
@@ -337,6 +340,7 @@ function start(skin) {
         help,
         h("p", { class: "demo" }, "Muestra con datos inventados: escribe cualquier cosa para entrar.")));
     root.replaceChildren(screen);
+    if (desktopModeOnPhone()) screen.prepend(h("p", { class: "deskmode", role: "alert" }, "Tu navegador está pidiendo el sitio de escritorio. Desactívalo en el menú del navegador para verlo bien."));
     const input = screen.querySelector("input");
     if (skin.lock) skin.lock(art, input, screen);
     if (matchMedia("(pointer: fine)").matches) input.focus();
@@ -561,102 +565,53 @@ function start(skin) {
   lock();
 }
 
-/* Rehabilitación: limpio, con calma y sin adornos. */
-const initials = (name) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
-const avatar = (p) => h("span", { class: "avatar a" + (Number(p.id) % 3), "aria-hidden": "true" }, initials(p.name));
-const PATHS = { Cumplida: "M12 25 21 33 37 15", "A medias": "M24 9a15 15 0 0 1 0 30V9", "No la hizo": "M14 24h20" };
-const rise = (nodes, delay = 0) => stagger(nodes, [{ opacity: 0, transform: "translateY(10px)" }, {}], { duration: 280, delay }, 40);
-
+/* Archivador: carpetas, fichas de cartón y timbre de goma. */
 const skin = {
-  lock(art, input, screen) {
-    const fill = h("i");
-    input.after(h("div", { class: "meter", "aria-hidden": "true" }, fill));
-    input.addEventListener("input", () => { fill.style.transform = `scaleX(${Math.min(input.value.length, 14) / 14})`; });
-    // Agua en calma: sube un poco con cada letra.
-    const wave = (cls, y) => s("path", { class: cls, d: `M0 ${y} q 100 -34 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 t 200 0 V 320 H 0 Z` });
-    const layers = [wave("w1", 60), wave("w2", 84), wave("w3", 110)];
-    const tide = s("svg", { viewBox: "0 0 800 320", preserveAspectRatio: "none", class: "tide", "aria-hidden": "true" }, layers);
-    art.append(tide);
-    anim(tide, [{ transform: "translateY(100%)" }, { transform: "translateY(38%)" }], { duration: 1100, fill: "forwards" });
-    if (!reduced.matches) layers.forEach((p, i) => p.animate([{ transform: "translateX(0)" }, { transform: "translateX(-400px)" }], { duration: 9000 + i * 3500, iterations: Infinity }));
+  lock(art, input) {
+    const folders = h("div", { class: "folders" }, Array.from({ length: 14 }, (_, i) => h("i", { class: "folder f" + i })));
+    const drawer = h("div", { class: "drawer" }, h("span", { class: "plate" }, "Fichas"), h("span", { class: "handle" }));
+    art.append(folders, drawer);
+    let shown = 0;
     input.addEventListener("input", () => {
-      anim(tide, [{ transform: `translateY(${38 - Math.min(input.value.length, 14) * 2.4}%)` }], { duration: 500, fill: "forwards" });
+      const n = Math.min(input.value.length, 14);
+      [...folders.children].forEach((f, i) => f.classList.toggle("up", i < n));
+      if (n > shown) anim(drawer, [{ transform: "translateY(3px)" }, { transform: "none" }], { duration: 160 });
+      shown = n;
     });
-    const box = screen.querySelector(".lockbox");
-    anim(box, [{ opacity: 0, transform: "translateY(34px) scale(0.95)" }, { opacity: 1, transform: "none" }], { duration: 640, delay: 120, fill: "backwards", easing: "cubic-bezier(0.34, 1.25, 0.64, 1)" });
-    rise(box.children, 260);
   },
-  async unlockOut(screen) {
-    anim(screen.querySelector(".lockbox"), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(-40px)" }], { duration: 300, fill: "forwards" });
-    if (reduced.matches) return;
-    // La marea cubre la pantalla y sigue hacia arriba.
-    const swell = s("svg", { viewBox: "0 0 800 400", preserveAspectRatio: "none", class: "swell", "aria-hidden": "true" },
-      s("path", { d: "M0 40 q 100 -40 200 0 t 200 0 t 200 0 t 200 0 V 360 q -100 40 -200 0 t -200 0 t -200 0 t -200 0 Z" }));
-    document.body.append(swell);
-    const ease = "cubic-bezier(0.77, 0, 0.175, 1)";
-    await anim(swell, [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 520, fill: "both", easing: ease });
-    screen.hidden = true;
-    anim(swell, [{ transform: "none" }, { transform: "translateY(-100%)" }], { duration: 560, delay: 80, fill: "forwards", easing: ease }).then(() => swell.remove());
+  async unlockOut(screen, art) {
+    stagger(art.querySelectorAll(".folder"), [{}, { transform: "translateY(-92px)" }], { duration: 380, fill: "forwards" }, 22);
+    anim(art.querySelector(".drawer"), [{}, { transform: "translateY(40px) scale(1.12)" }], { duration: 520, fill: "forwards" });
+    anim(screen.querySelector(".lockbox"), [{}, { opacity: 0, transform: "translateY(30px)" }], { duration: 300, fill: "forwards" });
+    await anim(screen, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 420, fill: "forwards" });
   },
   enter(app) {
-    const bounce = "cubic-bezier(0.34, 1.35, 0.64, 1)";
-    stagger(app.querySelectorAll(".profiles li"), [{ opacity: 0, transform: "translateX(-60px)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 560, easing: bounce }, 70);
-    this.first = true;
+    stagger(app.querySelectorAll(".profiles li"), [{ opacity: 0, transform: "translateY(-18px)" }, {}], { duration: 380 }, 60);
   },
-  list(nav, from) {
-    for (const button of nav.querySelectorAll("button")) button.prepend(avatar(profiles.find((p) => p.id === button.dataset.id)));
-    travel(nav, from, { duration: 520, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" });
-  },
-  home(view) {
-    const n = entries.filter((e) => e.status === "Pendiente").length;
-    const value = h("strong", {}, String(n));
-    const ring = s("circle", { class: "fill", cx: 60, cy: 60, r: 52, pathLength: 1 });
-    view.prepend(h("div", { class: "dial", "aria-hidden": "true" }, s("svg", { viewBox: "0 0 120 120" }, s("circle", { class: "track", cx: 60, cy: 60, r: 52 }), ring), value, h("span", {}, "por revisar")));
-    const delay = this.first ? 560 : 0;
-    this.first = false;
-    stagger(view.children, [{ opacity: 0, transform: "translateY(30px) scale(0.94)" }, { opacity: 1, transform: "none" }], { duration: 560, delay, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" }, 90);
-    anim(ring, [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0.18 }], { duration: 1100, delay: delay + 200, fill: "backwards" });
-    countUp(value, n, delay + 1100);
-  },
-  ficha(view, { profile }, animate) {
-    view.querySelector(".who").before(avatar(profile));
-    if (profile.reason) view.querySelector(".meta").after(h("p", { class: "reason" }, profile.reason));
+  ficha(view, { plot, profile }, animate) {
+    view.prepend(h("div", { class: "tab", "aria-hidden": "true" }, "Ficha " + profile.id.padStart(3, "0")));
     if (!animate) return;
-    const bounce = "cubic-bezier(0.34, 1.3, 0.64, 1)";
-    anim(view.querySelector(".title"), [{ clipPath: "circle(0% at 2rem 50%)" }, { clipPath: "circle(150% at 2rem 50%)" }], { duration: 620 });
-    anim(view.querySelector(".who"), [{ opacity: 0, transform: "translateX(36px)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: 180, fill: "backwards" });
-    stagger([...view.children].filter((n) => !n.classList.contains("title")), [{ opacity: 0, transform: "translateY(46px) scale(0.97)" }, { opacity: 1, transform: "none" }], { duration: 560, delay: 160, easing: bounce }, 100);
-    stagger(view.querySelectorAll(".card"), [{ opacity: 0, transform: "scale(0.88)" }, { opacity: 1, transform: "none" }], { duration: 480, delay: 420, easing: bounce }, 110);
-    revealChart(view.querySelector(".chart"), { delay: 520, duration: 1000 });
-    stagger(view.querySelectorAll(".chart .dot"), [{ r: "0px" }, { r: "5px" }], { delay: 600, duration: 360, easing: "cubic-bezier(0.34, 1.8, 0.64, 1)" }, 230);
-    // Las iniciales viajan desde la lista hasta la ficha.
-    const source = document.querySelector(`.profiles button[data-id="${profile.id}"] .avatar`);
-    const target = view.querySelector(".title .avatar");
-    if (source && !phone.matches && !reduced.matches) {
-      requestAnimationFrame(() => {
-        const a = source.getBoundingClientRect(), b = target.getBoundingClientRect();
-        if (b.width) anim(target, [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width})`, transformOrigin: "left top" }, { transform: "none", transformOrigin: "left top" }], { duration: 380 });
-      });
+    anim(view, [{ opacity: 0, transform: "translateY(60px)" }, { opacity: 1, transform: "none" }], { duration: 420 });
+    stagger(view.querySelectorAll(".card"), [{ opacity: 0, transform: "translate(-40px, -30px) rotate(-7deg)" }, {}], { duration: 460, delay: 180 }, 90);
+    anim(view.querySelector(".tab"), [{ transform: "translateY(100%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 300, delay: 220, fill: "backwards" });
+    if (plot) {
+      revealChart(plot.chart, { delay: 260 });
+      stagger(plot.chart.querySelectorAll(".dot"), [{ r: "0px" }, { r: "5.5px" }], { delay: 340, duration: 220 }, 140);
     }
   },
-  editor(view) {
-    stagger(view.children, [{ opacity: 0, transform: "translateY(34px)" }, { opacity: 1, transform: "none" }], { duration: 480 }, 70);
-    stagger(view.querySelectorAll(".fields > *"), [{ opacity: 0, transform: "scale(0.94)" }, { opacity: 1, transform: "none" }], { delay: 200, duration: 380 }, 45);
-  },
   rows(rows) {
-    stagger(rows, [{ opacity: 0, transform: "translateY(24px) scale(0.95)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(0.34, 1.3, 0.64, 1)" }, 45);
+    stagger(rows, [{ opacity: 0, transform: "translateY(-28px) rotate(-2deg)" }, {}], { duration: 340 }, 55);
+  },
+  editor(view) {
+    anim(view, [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }]);
   },
   async mark(card, status) {
-    const path = s("path", { d: PATHS[status], pathLength: 1 });
-    const done = h("div", { class: "done s" + STATUSES.indexOf(status) },
-      s("svg", { viewBox: "0 0 48 48", "aria-hidden": "true" }, s("circle", { cx: 24, cy: 24, r: 21 }), path),
-      h("strong", {}, status));
-    card.append(done);
-    anim(done, [{ clipPath: "circle(0% at 50% 100%)" }, { clipPath: "circle(150% at 50% 100%)" }], { duration: 480 });
-    anim(done.firstChild, [{ transform: "scale(0.6) rotate(-30deg)" }, { transform: "none" }], { duration: 520, delay: 120, fill: "backwards", easing: "cubic-bezier(0.34, 1.7, 0.64, 1)" });
-    await anim(path, [{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { duration: 420, delay: 260, fill: "backwards" });
-    if (!reduced.matches) await new Promise((ok) => setTimeout(ok, 380));
-    await anim(card, [{ opacity: 1, transform: "none" }, { transform: "scale(1.03)", offset: 0.25 }, { opacity: 0, transform: "translateY(-64px) scale(0.86)" }], { duration: 520, fill: "forwards" });
+    const stamp = h("div", { class: "stamp s" + STATUSES.indexOf(status) }, status);
+    card.append(stamp);
+    await anim(stamp, [{ opacity: 0, transform: "rotate(-24deg) scale(2.6)" }, { opacity: 1, transform: "rotate(-9deg) scale(1)" }], { duration: 230, easing: "cubic-bezier(0.6, 0, 0.9, 0.4)" });
+    await anim(card, [{ transform: "translateY(5px) rotate(0.6deg)" }, { transform: "translateY(-2px) rotate(-0.3deg)" }, { transform: "none" }], { duration: 220 });
+    if (!reduced.matches) await new Promise((ok) => setTimeout(ok, 220));
+    await anim(card, [{}, { opacity: 0, transform: "translateY(70px) rotate(5deg)" }], { duration: 300, fill: "forwards" });
   },
 };
 start(skin);
