@@ -1,0 +1,45 @@
+@font-face { font-family: "Schibsted"; src: url("fuentes/schibsted.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("2/fuentes/courier-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("2/fuentes/courier-700.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Bricolage"; src: url("3/fuentes/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: block; }
+@font-face { font-family: "Figtree"; src: url("4/fuentes/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+@font-face { font-family: "Archivo"; src: url("5/fuentes/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "Source Sans"; src: url("6/fuentes/source-sans.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("7/fuentes/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { color-scheme: light; --ink: #101b26; --muted: #44586a; --bg: #eef2f5; --accent: #0b5f8a; }
+body { min-height: 100dvh; font-family: "Schibsted"; line-height: 1.5; color: var(--ink); background: var(--bg); }
+main { width: min(90rem, 100%); margin: 0 auto; padding: clamp(1.5rem, 4vw, 3.5rem) clamp(16px, 3vw, 2.5rem) 4rem; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: clamp(1.25rem, 3vw, 2.5rem); }
+h1 { width: 100%; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 800; }
+header p { max-width: 40rem; color: var(--muted); font-size: 1.1rem; text-wrap: pretty; }
+button { font: inherit; color: inherit; min-height: 3rem; padding: 0.5rem 1.1rem; border: 1px solid #7b90a2; border-radius: 10px; background: #fff; cursor: pointer; }
+button:active { transform: scale(0.97); }
+ul { list-style: none; display: grid; gap: clamp(1rem, 2.5vw, 2rem); grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); }
+li { display: flex; container-type: inline-size; animation: enter 520ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+li:nth-child(2) { animation-delay: 60ms; } li:nth-child(3) { animation-delay: 120ms; } li:nth-child(4) { animation-delay: 180ms; } li:nth-child(5) { animation-delay: 240ms; } li:nth-child(6) { animation-delay: 300ms; }
+@keyframes enter { from { opacity: 0; transform: translateY(24px); } }
+.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 0.4rem 1rem; width: 100%; padding: 0.6rem 0.6rem 1.1rem; color: inherit; text-decoration: none; background: #fff; border: 1px solid #c9d4dd; border-radius: 16px; transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms ease, border-color 220ms ease; }
+.card:focus-visible, button:focus-visible { outline: 4px solid #b45309; outline-offset: 3px; }
+.card:active { transform: scale(0.99); }
+.screen { grid-column: 1 / -1; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 10px; background: #d9e1e8; border: 1px solid #d5dee5; }
+video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.name { grid-column: 1; align-self: center; padding: 0.5rem 0.6rem 0; font-size: clamp(1.3rem, 6cqi, 1.6rem); font-weight: 800; line-height: 1.15; }
+.desc { grid-column: 1 / -1; grid-row: 3; padding: 0 0.6rem; color: var(--muted); text-wrap: pretty; }
+.go { grid-column: 2; grid-row: 2; align-self: center; margin: 0.5rem 0.4rem 0 0; padding: 0.3rem 0.9rem; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
+.c2 { font-family: "Courier Prime"; font-weight: 700; }
+.c3 { font-family: "Bricolage"; }
+.c4 { font-family: "Figtree"; font-weight: 500; }
+.c5 { font-family: "Archivo"; font-weight: 900; font-stretch: 122%; text-transform: uppercase; }
+.c6 { font-family: "Source Sans"; font-weight: 700; }
+.c7 { font-family: "Manrope"; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 26px 40px -30px rgb(11 60 90 / 0.65); }
+  .card:hover .go { transform: scale(1.08); }
+  button:hover { border-color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  li { animation: none; }
+  .card, .go { transition: none; }
+  .card:hover, .card:active, .card:hover .go { transform: none; }
+}
