@@ -339,7 +339,7 @@ function start(skin) {
     root.replaceChildren(screen);
     const input = screen.querySelector("input");
     if (skin.lock) skin.lock(art, input, screen);
-    input.focus();
+    if (matchMedia("(pointer: fine)").matches) input.focus();
   }
 
   function say(message) {

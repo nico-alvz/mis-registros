@@ -211,3 +211,6 @@ button.primary:hover { background: #09565a; }
 .dial span { font-weight: 700; color: var(--muted); }
 @media (max-height: 40rem) { .dial { width: 8rem; height: 8rem; } }
 .profiles button > .blob { grid-column: auto; justify-self: stretch; }
+
+/* Animations must never widen the page: phones zoom out to fit them. */
+html, body, #app { overflow-x: clip; }

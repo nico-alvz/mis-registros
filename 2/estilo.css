@@ -201,3 +201,6 @@ h1, h2, h3, .pname, figcaption, .plate, .tab, .stamp { font-family: var(--type);
 }
 :root { --ok-bg: #dcebd2; --ok-ink: #1c4a21; --ok-line: #3f7a45; --mid-bg: #f7e3a6; --mid-ink: #543b00; --mid-line: #9a6f00; --no-bg: #f4d2c9; --no-ink: #7f170b; --no-line: #9c1f14; }
 .chart .area { display: block; }
+
+/* Animations must never widen the page: phones zoom out to fit them. */
+html, body, #app { overflow-x: clip; }

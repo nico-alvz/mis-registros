@@ -209,3 +209,6 @@ button { border-width: 2px; }
 }
 :root { --ok-bg: #d6f55c; --ok-ink: #14153a; --ok-line: #4f6b00; --mid-bg: #ffd84d; --mid-ink: #2e2300; --mid-line: #8a6a00; --no-bg: #ffb9a8; --no-ink: #4f0d02; --no-line: #b3321a; }
 .chart .area { display: block; }
+
+/* Animations must never widen the page: phones zoom out to fit them. */
+html, body, #app { overflow-x: clip; }

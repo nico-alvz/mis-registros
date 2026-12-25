@@ -214,3 +214,6 @@ h2 { font-size: clamp(1.6rem, 6.4cqi, 3.4rem); }
 .profiles button { transition: box-shadow 160ms ease, transform 160ms ease; }
 @media (hover: hover) and (pointer: fine) { .profiles button:not([aria-current="true"]):hover { box-shadow: inset 8px 0 0 var(--accent); } }
 :root { --ok-bg: #0b6b34; --ok-ink: #ffffff; --ok-line: #0b6b34; --mid-bg: #ffc400; --mid-ink: #0d0d0d; --mid-line: #0d0d0d; --no-bg: #c30f2c; --no-ink: #ffffff; --no-line: #c30f2c; --hover: 0.88; }
+
+/* Animations must never widen the page: phones zoom out to fit them. */
+html, body, #app { overflow-x: clip; }

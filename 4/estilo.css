@@ -190,3 +190,6 @@ button:hover:not(.primary, .link) { background: #223c49; }
 .wave { fill: none; stroke: var(--series); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .wave { display: none; } }
 :root { --ok-bg: #173f34; --ok-ink: #b2f2d2; --ok-line: #5fc9a0; --mid-bg: #453614; --mid-ink: #ffdf94; --mid-line: #d9ab3f; --no-bg: #4a242b; --no-ink: #ffc7c2; --no-line: #e5827c; --hover: 1.18; }
+
+/* Animations must never widen the page: phones zoom out to fit them. */
+html, body, #app { overflow-x: clip; }
