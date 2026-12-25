@@ -125,7 +125,7 @@ details[open] > .fields { animation: unfold 220ms cubic-bezier(0.23, 1, 0.32, 1)
   .ficha > .entries { grid-column: 1; }
   .ficha > .data { grid-column: 2; }
 }
-@media (width < 44rem), (max-height: 31rem) and (pointer: coarse) {
+@media (width < 44rem), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem), (max-height: 31rem) and (pointer: coarse) {
   .app { display: flex; flex-direction: column; height: auto; min-height: 100dvh; }
   .side { flex: 1; border: 0; }
   .profiles { flex: none; max-height: none; overflow: visible; }
@@ -230,7 +230,7 @@ button { border-width: 2px; }
   .side { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand new tools" "search search search" "list list list" "notice notice notice"; }
   .side input { max-width: none; }
 }
-@media (width < 44rem), (max-height: 31rem) and (pointer: coarse) {
+@media (width < 44rem), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem), (max-height: 31rem) and (pointer: coarse) {
   .app { grid-template-columns: none; }
   .side { display: flex; flex-direction: column; align-items: stretch; }
   .profiles { flex-direction: column; overflow: visible; }
@@ -243,3 +243,7 @@ button { border-width: 2px; }
   .lock .art { width: 100%; margin: 0; }
   .lockbox { width: 100%; }
 }
+
+
+/* A phone asking for the desktop site: tall and about 900 px wide. Keep the phone layout, scaled. */
+@media (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem) { :root { font-size: 4.3vw; } body { font-size: 1rem; } }

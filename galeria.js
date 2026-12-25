@@ -33,7 +33,7 @@ for (const video of videos) {
   video.muted = true;
   watcher.observe(video);
 }
-if (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && Math.min(innerWidth, innerHeight * screen.width / screen.height) >= 900) {
+if (innerHeight >= 1.5 * innerWidth && innerWidth >= 704 && innerWidth <= 1056) {
   const note = document.createElement("p");
   note.className = "deskmode";
   note.textContent = "Tu navegador está pidiendo el sitio de escritorio. Desactívalo en el menú del navegador para verlo bien.";

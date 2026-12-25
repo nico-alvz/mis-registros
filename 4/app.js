@@ -114,9 +114,9 @@ function revealChart(chart, { delay = 120, duration = 700 } = {}) {
 }
 
 /** En "Sitio de escritorio" el teléfono finge 980 px y todo sale en miniatura. */
-const desktopModeOnPhone = () => matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && Math.min(innerWidth, innerHeight * screen.width / screen.height) >= 900;
+const desktopModeOnPhone = () => innerHeight >= 1.5 * innerWidth && innerWidth >= 704 && innerWidth <= 1056;
 
-const phone = matchMedia("(max-width: 43.99rem), (max-height: 31rem) and (pointer: coarse)");
+const phone = matchMedia("(max-width: 43.99rem), (max-height: 31rem) and (pointer: coarse), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem)");
 
 const GLYPHS = {
   Pendiente: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8v4.5l3 2",
