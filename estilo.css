@@ -1,11 +1,11 @@
 @font-face { font-family: "Schibsted"; src: url("fuentes/schibsted.woff2") format("woff2"); font-weight: 400 900; font-display: block; }
-@font-face { font-family: "Courier Prime"; src: url("2/fuentes/courier-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
-@font-face { font-family: "Courier Prime"; src: url("2/fuentes/courier-700.woff2") format("woff2"); font-weight: 700; font-display: block; }
-@font-face { font-family: "Bricolage"; src: url("3/fuentes/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: block; }
-@font-face { font-family: "Figtree"; src: url("4/fuentes/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
-@font-face { font-family: "Archivo"; src: url("5/fuentes/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
-@font-face { font-family: "Source Sans"; src: url("6/fuentes/source-sans.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
-@font-face { font-family: "Manrope"; src: url("7/fuentes/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("1/fuentes/courier-400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Courier Prime"; src: url("1/fuentes/courier-700.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Bricolage"; src: url("2/fuentes/bricolage.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-display: block; }
+@font-face { font-family: "Figtree"; src: url("3/fuentes/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+@font-face { font-family: "Archivo"; src: url("4/fuentes/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "Source Sans"; src: url("5/fuentes/source-sans.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+@font-face { font-family: "Manrope"; src: url("6/fuentes/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root { color-scheme: light; --ink: #101b26; --muted: #44586a; --bg: #eef2f5; --accent: #0b5f8a; }
 body { min-height: 100dvh; font-family: "Schibsted"; line-height: 1.5; color: var(--ink); background: var(--bg); }
@@ -27,12 +27,12 @@ video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-ev
 .name { grid-column: 1; align-self: center; padding: 0.5rem 0.6rem 0; font-size: clamp(1.3rem, 6cqi, 1.6rem); font-weight: 800; line-height: 1.15; }
 .desc { grid-column: 1 / -1; grid-row: 3; padding: 0 0.6rem; color: var(--muted); text-wrap: pretty; }
 .go { grid-column: 2; grid-row: 2; align-self: center; margin: 0.5rem 0.4rem 0 0; padding: 0.3rem 0.9rem; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1); }
-.c2 { font-family: "Courier Prime"; font-weight: 700; }
-.c3 { font-family: "Bricolage"; }
-.c4 { font-family: "Figtree"; font-weight: 500; }
-.c5 { font-family: "Archivo"; font-weight: 900; font-stretch: 122%; text-transform: uppercase; }
-.c6 { font-family: "Source Sans"; font-weight: 700; }
-.c7 { font-family: "Manrope"; }
+.c1 { font-family: "Courier Prime"; font-weight: 700; }
+.c2 { font-family: "Bricolage"; }
+.c3 { font-family: "Figtree"; font-weight: 500; }
+.c4 { font-family: "Archivo"; font-weight: 900; font-stretch: 122%; text-transform: uppercase; }
+.c5 { font-family: "Source Sans"; font-weight: 700; }
+.c6 { font-family: "Manrope"; }
 @media (hover: hover) and (pointer: fine) {
   .card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 26px 40px -30px rgb(11 60 90 / 0.65); }
   .card:hover .go { transform: scale(1.08); }
@@ -42,4 +42,12 @@ video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-ev
   li { animation: none; }
   .card, .go { transition: none; }
   .card:hover, .card:active, .card:hover .go { transform: none; }
+}
+main { padding-inline: max(16px, 3vw, env(safe-area-inset-left), env(safe-area-inset-right)); }
+.deskmode { margin-bottom: 1rem; padding: 3vw; border: 0.6vw solid #7a4a00; border-radius: 2vw; background: #ffedbf; color: #3d2600; font-size: 3.8vw; font-weight: 700; line-height: 1.35; }
+@media (width < 44rem), (pointer: coarse) {
+  .screen { aspect-ratio: 4 / 5; }
+}
+@media (max-height: 31rem) and (pointer: coarse) {
+  ul { grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
 }
