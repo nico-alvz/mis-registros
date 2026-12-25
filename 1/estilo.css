@@ -248,3 +248,15 @@ h1, h2, h3, .pname, figcaption, .plate, .tab, .stamp { font-family: var(--type);
   .lock .art { margin-top: 0; }
   .lock .lockbox { padding: clamp(1rem, 2.6svh, 1.5rem) 1.5rem; }
 }
+
+/* No reserved space above the drawer on phones. */
+@media (width < 44rem) and (orientation: portrait), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem) {
+  .lock .art { height: 8.25rem; }
+  .folder { top: 1rem; height: 5rem; }
+  .drawer { top: 2.9rem; }
+}
+@media (width < 44rem) and (orientation: portrait) and (max-height: 36rem) {
+  .lock .art { height: 6.5rem; }
+  .folder { height: 3.5rem; }
+  .drawer .handle { display: none; }
+}

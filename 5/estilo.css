@@ -291,3 +291,5 @@ button:hover:not(.primary, .link, [aria-current="page"], [aria-current="true"]) 
   .lock { padding-block: 0 clamp(0.5rem, 2svh, 1.5rem); }
   .lockbox { padding-block: clamp(1rem, 2.6svh, 1.75rem); }
 }
+
+@media (width < 44rem) and (orientation: portrait) and (max-height: 36rem) { .lock { gap: 0.5rem; padding-bottom: 0.25rem; } }

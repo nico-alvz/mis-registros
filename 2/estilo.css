@@ -255,3 +255,5 @@ button { border-width: 2px; }
   .lockbox { gap: clamp(0.4rem, 1.3svh, 0.75rem); }
   .lockbox { padding-block: clamp(1rem, 2.8svh, 1.75rem); }
 }
+
+@media (width < 44rem) and (orientation: portrait), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem) { .lockbox h1 { font-size: clamp(2rem, 10vw, 2.8rem); } }
