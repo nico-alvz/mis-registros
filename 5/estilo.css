@@ -281,3 +281,13 @@ button:hover:not(.primary, .link, [aria-current="page"], [aria-current="true"]) 
 
 /* A phone asking for the desktop site: tall and about 900 px wide. Keep the phone layout, scaled. */
 @media (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem) { :root { font-size: 4.3vw; } body { font-size: 1rem; } }
+
+/* Portrait phones: fit the visible height and drop spare space at the end. */
+@media (width < 44rem) and (orientation: portrait), (max-aspect-ratio: 2/3) and (min-width: 44rem) and (max-width: 66rem) {
+  .panel { padding-bottom: 1.5rem; }
+  .lock { min-height: 100svh; gap: clamp(0.5rem, 2svh, 1.5rem); padding-block: clamp(0.5rem, 2svh, 1.5rem); }
+  .lockbox { gap: clamp(0.4rem, 1.3svh, 0.75rem); }
+  .app { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  .lock { padding-block: 0 clamp(0.5rem, 2svh, 1.5rem); }
+  .lockbox { padding-block: clamp(1rem, 2.6svh, 1.75rem); }
+}
